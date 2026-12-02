@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { approvalApi } from '../api'
+import FormSummary from './FormSummary.vue'
 import type { Detail, Task } from '../types'
 
 const props = defineProps<{ instanceId: number; viewerId?: number; applicantName?: string }>()
@@ -50,7 +51,8 @@ defineExpose({ reload: load })
   <section v-loading="loading" class="approval-timeline">
     <div class="timeline-heading"><h2>审批进度</h2><el-tag v-if="detail" :type="detail.instance.status === 'APPROVED' ? 'success' : detail.instance.status === 'REJECTED' ? 'danger' : 'info'">{{ detail.instance.status }}</el-tag></div>
     <el-empty v-if="!detail" description="暂无审批记录" :image-size="80" />
-    <el-timeline v-else>
+    <section v-if="detail" class="form-panel"><h3>申请表单</h3><FormSummary :form-data="detail.instance.form_data" :fields="detail.instance.snapshot_form_schema || []" :attachments="detail.attachments || []" /></section>
+    <el-timeline v-if="detail">
       <el-timeline-item v-for="node in detail.instance.snapshot_nodes" :key="node.step" :type="stepStatus(node.step) === 'success' ? 'success' : stepStatus(node.step) === 'error' ? 'danger' : 'primary'" :hollow="stepStatus(node.step) === 'wait'" :timestamp="`第 ${node.step} 步 · ${node.type === 'OR' ? '或签' : '会签'}`" placement="top">
         <div class="timeline-node"><strong>{{ node.name }}</strong><span class="muted">{{ stepStatus(node.step) === 'wait' ? '待执行' : stepStatus(node.step) === 'process' ? '审批中' : stepStatus(node.step) === 'error' ? '已驳回' : '已完成' }}</span></div>
         <div v-if="!tasksAt(node.step).length" class="muted future-approvers">审批人：{{ node.approvers.map(a => a.name).join('、') }}</div>
@@ -65,6 +67,6 @@ defineExpose({ reload: load })
 </template>
 
 <style scoped>
-.approval-timeline{padding:20px 24px;background:#fff;border-radius:12px}.timeline-heading,.timeline-node{display:flex;align-items:center;justify-content:space-between;gap:12px}.timeline-heading h2{margin:0 0 22px;font-size:19px}.timeline-node{margin-bottom:10px}.task-line{padding:12px 14px;margin:8px 0;border:1px solid #e8edf2;border-radius:8px}.task-line>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.task-line p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.task-line .el-button{margin-top:9px}.future-approvers{margin-bottom:14px}
+.approval-timeline{padding:20px 24px;background:#fff;border-radius:12px}.timeline-heading,.timeline-node{display:flex;align-items:center;justify-content:space-between;gap:12px}.timeline-heading h2{margin:0 0 22px;font-size:19px}.form-panel{border:1px solid #e8edf2;border-radius:9px;padding:4px 16px;margin:0 0 24px}.form-panel h3{font-size:16px;margin:15px 0}.timeline-node{margin-bottom:10px}.task-line{padding:12px 14px;margin:8px 0;border:1px solid #e8edf2;border-radius:8px}.task-line>div{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.task-line p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.task-line .el-button{margin-top:9px}.future-approvers{margin-bottom:14px}
 @media(max-width:600px){.approval-timeline{padding:18px 14px}}
 </style>

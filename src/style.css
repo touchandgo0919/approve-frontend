@@ -5,3 +5,7 @@ body { margin: 0; }
 .app-header a { color: #406187; text-decoration: none; }
 .page { width: min(1120px, calc(100% - 32px)); margin: 28px auto; }
 .muted { color: #85909e; }
+@media (max-width: 700px) {
+  .app-header { height: auto; min-height: 60px; flex-wrap: wrap; gap: 8px 14px; padding: 10px 16px; }
+  .app-header strong { width: 100%; }
+}

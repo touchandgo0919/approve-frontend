@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { approvalApi } from '../api'
+import FormSummary from '../components/FormSummary.vue'
 import type { Detail, Field } from '../types'
 
 const route = useRoute()
@@ -18,8 +19,6 @@ const action = ref<'approve' | 'reject'>('approve')
 const comment = ref('')
 const currentNode = computed(() => detail.value?.instance.snapshot_nodes.find(n => n.step === detail.value?.instance.current_step))
 const history = computed(() => detail.value?.tasks.filter(t => t.status !== 'PENDING') || [])
-function text(value: unknown) { if (value === null || value === undefined) return '—'; if (typeof value === 'object') return JSON.stringify(value); return String(value) }
-function fieldLabel(key: string) { return fields.value.find(f => f.name === key)?.label || key }
 function format(date?: string | null) { return date ? new Date(date).toLocaleString('zh-CN') : '' }
 async function load() {
   loading.value = true
@@ -44,7 +43,7 @@ async function submit() {
     <div v-else-if="state !== 'ready'" class="state-card"><div class="state-icon">{{ state === 'done' ? '✓' : '!' }}</div><h1>{{ state === 'done' ? result : state === 'expired' ? '链接已失效或审批已处理' : '暂时无法加载' }}</h1><p>{{ state === 'done' ? '处理结果已记录，可以关闭此页面。' : state === 'expired' ? '请联系发起人重新复制审批链接。' : '请稍后重试，或联系发起人。' }}</p><el-button v-if="state === 'error'" @click="load">重试</el-button></div>
     <template v-else-if="detail">
       <section class="quick-card title-card"><div class="eyebrow">待审批 · {{ currentNode?.name }}</div><h1>{{ detail.instance.title }}</h1><p>业务类型 {{ detail.instance.biz_type }} · 单据 #{{ detail.instance.biz_id }}</p></section>
-      <section class="quick-card"><h2>单据摘要</h2><div v-for="(value, key) in detail.instance.form_data" :key="key" class="field-row"><span>{{ fieldLabel(String(key)) }}</span><strong>{{ text(value) }}</strong></div></section>
+      <section class="quick-card"><h2>申请表单</h2><FormSummary :form-data="detail.instance.form_data" :fields="fields" :attachments="detail.attachments" :quick-token="token" /></section>
       <section class="quick-card"><h2>审批记录</h2><p v-if="!history.length" class="muted">暂无历史记录</p><div v-for="item in history" :key="item.id" class="history-row"><div><strong>{{ item.node_name }}</strong><span :class="item.status === 'REJECTED' ? 'red' : ''">{{ item.status === 'APPROVED' ? '同意' : item.status === 'REJECTED' ? '驳回' : '跳过' }}</span></div><small class="muted">审批人 {{ item.approver_id }} · {{ format(item.handled_at) }}</small><p v-if="item.comment">{{ item.comment }}</p></div></section>
       <div class="action-bar"><el-button size="large" class="reject-button" @click="open('reject')">驳回</el-button><el-button size="large" type="primary" class="approve-button" @click="open('approve')">同意</el-button></div>
     </template>

@@ -11,7 +11,7 @@ async function logout() { await approvalApi.logout(); window.__APPROVAL_CURRENT_
 </script>
 <template>
   <div class="app-shell">
-    <header v-if="!quick && !login" class="app-header"><strong>审批中心</strong><router-link to="/approval/start">发起测试</router-link><router-link to="/admin/templates">管理端 · 流程配置</router-link><el-button class="logout" text @click="logout">退出</el-button></header>
+    <header v-if="!quick && !login" class="app-header"><strong>审批中心</strong><router-link to="/approval/start">发起审批</router-link><router-link to="/admin/templates">管理端 · 表单与流程</router-link><el-button class="logout" text @click="logout">退出</el-button></header>
     <router-view />
   </div>
 </template>
