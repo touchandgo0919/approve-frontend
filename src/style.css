@@ -1,0 +1,7 @@
+:root { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #202b36; background: #f5f7fa; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.app-header { height: 60px; display: flex; align-items: center; gap: 32px; padding: 0 max(24px, calc((100vw - 1120px)/2)); background: #fff; border-bottom: 1px solid #e8edf2; }
+.app-header a { color: #406187; text-decoration: none; }
+.page { width: min(1120px, calc(100% - 32px)); margin: 28px auto; }
+.muted { color: #85909e; }
