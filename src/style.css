@@ -1,11 +1,8 @@
 :root { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #202b36; background: #f5f7fa; }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.app-header { height: 60px; display: flex; align-items: center; gap: 32px; padding: 0 max(24px, calc((100vw - 1120px)/2)); background: #fff; border-bottom: 1px solid #e8edf2; }
-.app-header a { color: #406187; text-decoration: none; }
-.page { width: min(1120px, calc(100% - 32px)); margin: 28px auto; }
+.page { width: min(1480px, calc(100% - 48px)); margin: 28px auto; }
 .muted { color: #85909e; }
 @media (max-width: 700px) {
-  .app-header { height: auto; min-height: 60px; flex-wrap: wrap; gap: 8px 14px; padding: 10px 16px; }
-  .app-header strong { width: 100%; }
+  .page { width: calc(100% - 24px); margin: 18px auto; }
 }

@@ -1,4 +1,4 @@
-import type { AttachmentMeta, Detail, Field, FormDefinition, Instance, Node, SnapshotNode, Template } from './types'
+import type { ApprovalRole, ApprovalUser, AttachmentMeta, Detail, Field, FormDefinition, Instance, InstancePage, Node, SnapshotNode, Template } from './types'
 
 let accessToken: () => string | undefined = () => undefined
 /** Connect this to the host app's existing login state. Quick approval never calls it. */
@@ -26,14 +26,19 @@ export const approvalApi = {
   forms: () => request<FormDefinition[]>('/forms'),
   form: (bizType: string) => request<FormDefinition>(`/form?biz_type=${encodeURIComponent(bizType)}`),
   templates: () => request<Template[]>('/templates'),
-  saveTemplate: (template: Omit<Template, 'id'> & { id?: number }) => request<Template>(template.id ? `/templates/${template.id}` : '/templates', { method: template.id ? 'PUT' : 'POST', body: JSON.stringify({ name: template.name, biz_type: template.biz_type, priority: template.priority, nodes: template.nodes, form_schema: template.form_schema, is_active: template.is_active }) }),
+  saveTemplate: (template: Omit<Template, 'id'> & { id?: number }) => request<Template>(template.id ? `/templates/${template.id}` : '/templates', { method: template.id ? 'PUT' : 'POST', body: JSON.stringify({ name: template.name, biz_type: template.biz_type, category: template.category, priority: template.priority, nodes: template.nodes, form_schema: template.form_schema, is_active: template.is_active }) }),
+  users: () => request<ApprovalUser[]>('/users'),
+  saveUser: (user: ApprovalUser) => request<ApprovalUser>(user.id ? `/users/${user.id}` : '/users', { method: user.id ? 'PUT' : 'POST', body: JSON.stringify({ name: user.name, department: user.department, email: user.email, is_active: user.is_active, role_codes: user.role_codes }) }),
+  roles: () => request<ApprovalRole[]>('/roles'),
+  saveRole: (role: ApprovalRole) => request<ApprovalRole>(role.id ? `/roles/${role.id}` : '/roles', { method: role.id ? 'PUT' : 'POST', body: JSON.stringify({ code: role.code, name: role.name, description: role.description, is_active: role.is_active }) }),
+  instances: (params: { category?: string; status?: string; scope?: string; q?: string; page?: number; page_size?: number }) => request<InstancePage>(`/instances?${new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`),
   preview: (bizType: string, templateId: number, formData: Record<string, unknown>) => post<{ snapshot_nodes: SnapshotNode[] }>('/preview', { biz_type: bizType, template_id: templateId, form_data: formData }),
   start: (input: { template_id: number; biz_type: string; biz_id: number; title: string; form_data: Record<string, unknown> }) => post<Instance>('/start', input),
-  async uploadAttachment(file: File): Promise<AttachmentMeta> {
+  async uploadAttachment(file: File, quickToken?: string): Promise<AttachmentMeta> {
     const data = new FormData()
     data.append('file', file)
     const token = accessToken()
-    const response = await fetch('/api/approval/attachments', { method: 'POST', body: data, credentials: 'same-origin', cache: 'no-store', headers: token ? { Authorization: `Bearer ${token}` } : undefined })
+    const response = await fetch(quickToken ? `/api/approval/quick/${encodeURIComponent(quickToken)}/attachments` : '/api/approval/attachments', { method: 'POST', body: data, credentials: 'same-origin', cache: 'no-store', referrerPolicy: 'no-referrer', headers: token && !quickToken ? { Authorization: `Bearer ${token}` } : undefined })
     const result = await response.json().catch(() => ({}))
     if (!response.ok) throw new Error(result.error || `上传失败 (${response.status})`)
     return result as AttachmentMeta
@@ -56,6 +61,6 @@ export const approvalApi = {
   refresh: (taskId: number) => post<{ url: string }>(`/tasks/${taskId}/refresh-token`, {}),
   cancel: (id: number) => post<Detail>('/cancel', { instance_id: id }),
   quick: (token: string) => request<{ detail: Detail; task: { id: number }; fields?: Field[] }>(`/quick/${encodeURIComponent(token)}`, {}, false),
-  act: (action: 'approve' | 'reject', token: string, comment: string) => post<Detail>(`/${action}`, { action_token: token, comment }, false),
+  act: (action: 'approve' | 'reject', token: string, comment: string, formData: Record<string, unknown> = {}) => post<Detail>(`/${action}`, { action_token: token, comment, form_data: formData }, false),
 }
 export type { Node }

@@ -12,7 +12,7 @@ const form = computed(() => forms.value.find(item => item.biz_type === bizType.v
 const fields = computed(() => form.value?.fields || [])
 const bizId = ref(Date.now())
 const title = ref('')
-const values = reactive<Record<string, string | number | boolean | null>>({})
+const values = reactive<Record<string, string | number | boolean | string[] | null>>({})
 const uploads = reactive<Record<string, AttachmentMeta[]>>({})
 const uploading = ref<string | null>(null)
 const previewNodes = ref<SnapshotNode[] | null>(null)
@@ -31,6 +31,7 @@ watch(bizType, () => {
   for (const key of Object.keys(uploads)) delete uploads[key]
   for (const field of fields.value) {
     if (field.type === 'boolean') values[field.name] = false
+    else if (field.type === 'multi_select') values[field.name] = []
     else values[field.name] = null
     if (field.type === 'attachment') uploads[field.name] = []
   }
@@ -46,6 +47,12 @@ function formData(): Record<string, unknown> {
       continue
     }
     const value = values[field.name]
+    if (field.type === 'multi_select') {
+      const choices = Array.isArray(value) ? value : []
+      if (field.required && !choices.length) throw new Error(`请选择${field.label}`)
+      if (choices.length) data[field.name] = choices
+      continue
+    }
     if (value === null || value === undefined || value === '') {
       if (field.required) throw new Error(`请填写${field.label}`)
       continue
@@ -102,7 +109,7 @@ async function start() {
   <main class="page start-page"><header><h1>发起审批</h1><p class="muted">表单由管理端配置；提交前可预览本次实际经过的审批节点。</p></header>
     <el-empty v-if="!forms.length" description="暂无启用的审批模板，请先到管理端配置" />
     <template v-else><el-card class="form-card"><el-form label-position="top"><div class="base-grid"><el-form-item label="业务类型 / 模板"><el-select v-model="bizType" style="width:100%"><el-option v-for="item in forms" :key="item.biz_type" :label="`${item.name} · ${item.biz_type}`" :value="item.biz_type" /></el-select></el-form-item><el-form-item label="单据 ID"><el-input-number v-model="bizId" :min="1" :max="9007199254740991" controls-position="right" /></el-form-item></div><el-form-item label="审批标题"><el-input v-model="title" maxlength="200" /></el-form-item><el-divider content-position="left">申请表单</el-divider>
-      <el-form-item v-for="field in fields" :key="field.name" :label="field.label" :required="field.required" class="dynamic-field"><el-switch v-if="field.type === 'boolean'" v-model="values[field.name]" /><el-input-number v-else-if="field.type === 'number'" v-model="values[field.name]" :controls="false" style="width:100%" /><el-select v-else-if="field.type === 'select'" v-model="values[field.name]" clearable placeholder="请选择" style="width:100%"><el-option v-for="option in field.options" :key="option" :label="option" :value="option" /></el-select><input v-else-if="field.type === 'date'" v-model="values[field.name]" type="date" class="date-input" /><el-input v-else-if="field.type === 'textarea'" v-model="values[field.name]" type="textarea" :rows="4" /><div v-else-if="field.type === 'attachment'" class="upload-control"><label class="upload-button"><input type="file" multiple :disabled="uploading === field.name" @change="uploadFiles(field, $event)" /><span>{{ uploading === field.name ? '上传中…' : '选择附件' }}</span></label><small class="muted">最多 {{ field.max_files }} 个，每个不超过 {{ field.max_size_mb }} MB</small><div v-for="file in uploads[field.name]" :key="file.id" class="upload-file"><span>{{ file.filename }} · {{ (file.size_bytes / 1024 / 1024).toFixed(2) }} MB</span><el-button type="danger" text size="small" @click="removeFile(field, file)">移除</el-button></div></div><el-input v-else v-model="values[field.name]" /></el-form-item>
+      <el-form-item v-for="field in fields" :key="field.name" :label="field.label" :required="field.required" class="dynamic-field"><el-switch v-if="field.type === 'boolean'" v-model="values[field.name]" /><el-input-number v-else-if="field.type === 'number'" v-model="values[field.name]" :controls="false" style="width:100%" /><el-radio-group v-else-if="field.type === 'radio'" v-model="values[field.name]"><el-radio v-for="option in field.options" :key="option" :value="option">{{ option }}</el-radio></el-radio-group><el-select v-else-if="field.type === 'select' || field.type === 'multi_select'" v-model="values[field.name]" :multiple="field.type === 'multi_select'" clearable placeholder="请选择" style="width:100%"><el-option v-for="option in field.options" :key="option" :label="option" :value="option" /></el-select><input v-else-if="field.type === 'date'" v-model="values[field.name]" type="date" class="date-input" /><el-input v-else-if="field.type === 'textarea'" v-model="values[field.name]" type="textarea" :rows="4" /><div v-else-if="field.type === 'attachment'" class="upload-control"><label class="upload-button"><input type="file" multiple :disabled="uploading === field.name" @change="uploadFiles(field, $event)" /><span>{{ uploading === field.name ? '上传中…' : '选择附件' }}</span></label><small class="muted">最多 {{ field.max_files }} 个，每个不超过 {{ field.max_size_mb }} MB</small><div v-for="file in uploads[field.name]" :key="file.id" class="upload-file"><span>{{ file.filename }} · {{ (file.size_bytes / 1024 / 1024).toFixed(2) }} MB</span><el-button type="danger" text size="small" @click="removeFile(field, file)">移除</el-button></div></div><el-input v-else v-model="values[field.name]" /></el-form-item>
     </el-form><div class="actions"><el-button :loading="loading" @click="preview">预览流程</el-button><el-button type="primary" :loading="loading" @click="start">提交审批</el-button></div></el-card>
     <el-card v-if="previewNodes" class="preview-card"><template #header>本次实际执行节点</template><el-empty v-if="!previewNodes.length" description="条件均未命中，提交后会自动通过" :image-size="70" /><div v-for="node in previewNodes" :key="node.step" class="preview-node"><strong>{{ node.step }}. {{ node.name }}</strong><span>{{ node.type === 'OR' ? '或签' : '会签' }} · {{ node.approvers.map(p => p.name).join('、') }}</span></div></el-card></template>
   </main>

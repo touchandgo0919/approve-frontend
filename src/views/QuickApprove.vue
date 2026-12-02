@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { approvalApi } from '../api'
 import FormSummary from '../components/FormSummary.vue'
+import NodeActionForm from '../components/NodeActionForm.vue'
 import type { Detail, Field } from '../types'
 
 const route = useRoute()
@@ -17,6 +18,7 @@ const result = ref('')
 const dialog = ref(false)
 const action = ref<'approve' | 'reject'>('approve')
 const comment = ref('')
+const actionForm = ref<InstanceType<typeof NodeActionForm> | null>(null)
 const currentNode = computed(() => detail.value?.instance.snapshot_nodes.find(n => n.step === detail.value?.instance.current_step))
 const history = computed(() => detail.value?.tasks.filter(t => t.status !== 'PENDING') || [])
 function format(date?: string | null) { return date ? new Date(date).toLocaleString('zh-CN') : '' }
@@ -30,8 +32,8 @@ onMounted(load); watch(token, load)
 function open(which: 'approve' | 'reject') { action.value = which; comment.value = ''; dialog.value = true }
 async function submit() {
   submitting.value = true
-  try { const updated = await approvalApi.act(action.value, token.value, comment.value); detail.value = updated; result.value = action.value === 'approve' ? '已同意' : '已驳回'; state.value = 'done'; dialog.value = false }
-  catch (e) { ElMessage.error(String(e)); dialog.value = false; await load() }
+  try { const formData = action.value === 'approve' ? actionForm.value?.collect() || {} : {}; const updated = await approvalApi.act(action.value, token.value, comment.value, formData); detail.value = updated; result.value = action.value === 'approve' ? '已同意' : '已驳回'; state.value = 'done'; dialog.value = false }
+  catch (e) { ElMessage.error(String(e)) }
   finally { submitting.value = false }
 }
 </script>
@@ -44,10 +46,10 @@ async function submit() {
     <template v-else-if="detail">
       <section class="quick-card title-card"><div class="eyebrow">待审批 · {{ currentNode?.name }}</div><h1>{{ detail.instance.title }}</h1><p>业务类型 {{ detail.instance.biz_type }} · 单据 #{{ detail.instance.biz_id }}</p></section>
       <section class="quick-card"><h2>申请表单</h2><FormSummary :form-data="detail.instance.form_data" :fields="fields" :attachments="detail.attachments" :quick-token="token" /></section>
-      <section class="quick-card"><h2>审批记录</h2><p v-if="!history.length" class="muted">暂无历史记录</p><div v-for="item in history" :key="item.id" class="history-row"><div><strong>{{ item.node_name }}</strong><span :class="item.status === 'REJECTED' ? 'red' : ''">{{ item.status === 'APPROVED' ? '同意' : item.status === 'REJECTED' ? '驳回' : '跳过' }}</span></div><small class="muted">审批人 {{ item.approver_id }} · {{ format(item.handled_at) }}</small><p v-if="item.comment">{{ item.comment }}</p></div></section>
+      <section class="quick-card"><h2>审批记录</h2><p v-if="!history.length" class="muted">暂无历史记录</p><div v-for="item in history" :key="item.id" class="history-row"><div><strong>{{ item.node_name }}</strong><span :class="item.status === 'REJECTED' ? 'red' : ''">{{ item.status === 'APPROVED' ? '同意' : item.status === 'REJECTED' ? '驳回' : '跳过' }}</span></div><small class="muted">审批人 {{ item.approver_id }} · {{ format(item.handled_at) }}</small><p v-if="item.comment">{{ item.comment }}</p><FormSummary v-if="item.action_data && Object.keys(item.action_data).length" :form-data="item.action_data" :fields="detail.instance.snapshot_nodes.find(n => n.step === item.step_order)?.form_schema || []" :attachments="detail.attachments" :quick-token="token" /></div></section>
       <div class="action-bar"><el-button size="large" class="reject-button" @click="open('reject')">驳回</el-button><el-button size="large" type="primary" class="approve-button" @click="open('approve')">同意</el-button></div>
     </template>
-    <el-dialog v-model="dialog" :title="action === 'approve' ? '确认同意' : '确认驳回'" width="min(440px, calc(100vw - 32px))"><el-input v-model="comment" type="textarea" :rows="4" maxlength="5000" show-word-limit placeholder="填写审批意见（选填）" /><template #footer><el-button @click="dialog = false">取消</el-button><el-button :type="action === 'approve' ? 'primary' : 'danger'" :loading="submitting" @click="submit">确认{{ action === 'approve' ? '同意' : '驳回' }}</el-button></template></el-dialog>
+    <el-dialog v-model="dialog" :title="action === 'approve' ? '确认同意' : '确认驳回'" width="min(520px, calc(100vw - 32px))"><p v-if="action === 'approve' && currentNode?.form_schema?.length" class="muted">请填写本节点表单</p><NodeActionForm v-if="action === 'approve' && currentNode?.form_schema?.length" ref="actionForm" :fields="currentNode.form_schema" :quick-token="token" /><el-input v-model="comment" type="textarea" :rows="3" maxlength="5000" show-word-limit placeholder="填写审批意见（选填）" /><template #footer><el-button @click="dialog = false">取消</el-button><el-button :type="action === 'approve' ? 'primary' : 'danger'" :loading="submitting" @click="submit">确认{{ action === 'approve' ? '同意' : '驳回' }}</el-button></template></el-dialog>
   </main>
 </template>
 

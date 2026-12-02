@@ -59,6 +59,7 @@ defineExpose({ reload: load })
         <div v-for="task in tasksAt(node.step)" :key="task.id" class="task-line">
           <div><b>{{ node.approvers.find(a => a.id === task.approver_id)?.name || task.approver_id }}</b><el-tag size="small" :type="task.status === 'APPROVED' ? 'success' : task.status === 'REJECTED' ? 'danger' : 'info'">{{ task.status === 'PENDING' ? '待审批' : task.status === 'APPROVED' ? '已同意' : task.status === 'REJECTED' ? '已驳回' : '已跳过' }}</el-tag><span class="muted">{{ task.status === 'PENDING' ? '已等待' : '耗时' }} {{ duration(task) }}</span></div>
           <p v-if="task.comment">意见：{{ task.comment }}</p><small v-if="task.handled_at" class="muted">{{ displayTime(task.handled_at) }}</small>
+          <div v-if="task.action_data && Object.keys(task.action_data).length" class="task-form"><strong>节点表单</strong><FormSummary :form-data="task.action_data" :fields="node.form_schema || []" :attachments="detail.attachments || []" /></div>
           <el-button v-if="viewerId === detail.instance.applicant_id && detail.instance.status === 'PENDING' && task.status === 'PENDING'" size="small" type="primary" plain :loading="copying === task.id" @click="copyLink(task)">一键复制审批链接 / 催办</el-button>
         </div>
       </el-timeline-item>

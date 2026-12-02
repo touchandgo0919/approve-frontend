@@ -17,6 +17,9 @@ npm run build
 | 路由或文件 | 用途 |
 | --- | --- |
 | `/admin/templates` · `src/views/ApprovalTemplateConfig.vue` | 管理端：自定义表单、必填与附件、节点审批人、会签/或签和条件分支；仅管理员可访问 |
+| `/approval/list` · `src/views/ApprovalList.vue` | 按行政、人事、财务、项目分类及状态筛选审批单 |
+| `/admin/users`、`/admin/roles` · `src/views/DirectoryPage.vue` | 用户目录、角色及成员管理；仅管理员可访问 |
+| `src/components/VisualFormBuilder.vue` | 组件库、可排序表单画布和字段属性面板；申请表单与每个节点共用 |
 | `/approval/instances/:id` · `src/components/ApprovalTimeline.vue` | 表单快照、附件下载、审批时间轴、发起人复制链接与催办 |
 | `/approve/quick/:token` · `src/views/QuickApprove.vue` | 免登手机审批、表单与附件、历史、同意/驳回、失效提示 |
 | `/login` · `src/views/Login.vue` | 独立测试管理员登录 |
@@ -26,7 +29,7 @@ npm run build
 
 API 客户端位于 `src/api.ts`。嵌入主系统时调用 `setApprovalAccessTokenProvider(() => 主系统令牌)`。独立入口也支持由宿主在 `window.__APPROVAL_GET_TOKEN__` 提供令牌函数、在 `window.__APPROVAL_CURRENT_USER_ID__` 提供用户 ID。快捷审批页不调用登录令牌提供器。
 
-表单字段保存在模板中，发起页按当前启用模板渲染；必填、选项和附件限制同时由前后端校验。数字字段可作为金额阈值等节点条件；条件满足进入节点，不满足跳过。审批单与快捷页使用发起时的表单快照展示。附件下载通过带权限的 API，快捷页把一次性审批令牌放在请求头中。
+申请表单与节点表单字段保存在模板中，支持输入、数字、单选、多选、下拉、日期、开关和附件；必填、选项和附件限制同时由前后端校验。数字字段可作为金额阈值等节点条件；条件满足进入节点，不满足跳过。审批单与快捷页使用发起时的表单快照展示。审批人在快捷页填写节点表单，审批记录保存填写值。附件下载通过带权限的 API，快捷页把一次性审批令牌放在请求头中。
 
 链接持有者可查看表单摘要和已绑定附件。点击复制链接会调用后端刷新令牌，旧链接立即失效，再把标准催办文案写入剪贴板。
 
