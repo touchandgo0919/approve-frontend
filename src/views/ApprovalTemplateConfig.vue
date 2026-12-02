@@ -58,7 +58,7 @@ async function saveTemplate() {
 
 <template>
   <main class="page config-page">
-    <div class="page-title"><div><h1>审批流程模板</h1><p class="muted">按顺序配置审批节点，发起时会固定实际执行步骤。</p></div><el-button type="primary" @click="newTemplate">新建模板</el-button></div>
+    <div class="page-title"><div><h1>管理端 · 审批流程模板</h1><p class="muted">按顺序配置审批节点，发起时会固定实际执行步骤。</p></div><el-button type="primary" @click="newTemplate">新建模板</el-button></div>
     <div class="config-grid">
       <el-card class="template-list"><template #header>已有模板</template><el-empty v-if="!templates.length" description="暂无模板" :image-size="80" /><button v-for="t in templates" :key="t.id" class="template-item" :class="{ selected: t.id === draft.id }" @click="selectTemplate(t)"><strong>{{ t.name }}</strong><small>{{ t.biz_type }} · 优先级 {{ t.priority }} · {{ t.is_active ? '启用' : '停用' }}</small></button></el-card>
       <div class="editor">

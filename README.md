@@ -16,7 +16,7 @@ npm run build
 
 | 路由或文件 | 用途 |
 | --- | --- |
-| `/approval/templates` · `src/views/ApprovalTemplateConfig.vue` | 纵向节点模板配置、条件编辑、排序 |
+| `/admin/templates` · `src/views/ApprovalTemplateConfig.vue` | 管理端：纵向节点模板配置、条件编辑、排序；仅管理员可访问 |
 | `/approval/instances/:id` · `src/components/ApprovalTimeline.vue` | 审批时间轴、发起人复制链接与催办 |
 | `/approve/quick/:token` · `src/views/QuickApprove.vue` | 免登手机审批、历史、同意/驳回、失效提示 |
 | `/login` · `src/views/Login.vue` | 独立测试管理员登录 |

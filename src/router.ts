@@ -4,10 +4,12 @@ import { approvalApi } from './api'
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: '/approval/templates' },
+    { path: '/', redirect: '/admin/templates' },
     { path: '/login', component: () => import('./views/Login.vue') },
     { path: '/approval/start', component: () => import('./views/StartApproval.vue') },
-    { path: '/approval/templates', component: () => import('./views/ApprovalTemplateConfig.vue') },
+    { path: '/approval/templates', redirect: '/admin/templates' },
+    { path: '/admin', redirect: '/admin/templates' },
+    { path: '/admin/templates', component: () => import('./views/ApprovalTemplateConfig.vue') },
     { path: '/approval/instances/:id', component: () => import('./views/InstancePage.vue') },
     { path: '/approve/quick/:token', component: () => import('./views/QuickApprove.vue') },
   ],
@@ -18,6 +20,7 @@ router.beforeEach(async to => {
   try {
     const session = await approvalApi.session()
     window.__APPROVAL_CURRENT_USER_ID__ = session.id
+    if (to.path.startsWith('/admin') && !session.admin) return '/approval/start'
     return true
   } catch {
     return { path: '/login', query: { redirect: to.fullPath } }

@@ -15,7 +15,7 @@ async function login() {
     const user = await approvalApi.login(password.value)
     window.__APPROVAL_CURRENT_USER_ID__ = user.id
     password.value = ''
-    const redirect = String(route.query.redirect || '/approval/start')
+    const redirect = String(route.query.redirect || '/admin/templates')
     await router.replace(redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/approval/start')
   } catch (e) { ElMessage.error(String(e)) }
   finally { loading.value = false }
