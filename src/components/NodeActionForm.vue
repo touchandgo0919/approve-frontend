@@ -35,7 +35,7 @@ defineExpose({ collect })
 
 <template><el-form label-position="top" class="node-action-form"><el-form-item v-for="field in fields" :key="field.name" :label="field.label" :required="field.required">
   <el-switch v-if="field.type === 'boolean'" v-model="values[field.name]" />
-  <el-input-number v-else-if="field.type === 'number'" v-model="values[field.name]" :controls="false" style="width:100%" />
+  <el-input v-else-if="field.type === 'number'" v-model="values[field.name]" type="number" inputmode="decimal" />
   <el-radio-group v-else-if="field.type === 'radio'" v-model="values[field.name]"><el-radio v-for="option in field.options" :key="option" :value="option">{{ option }}</el-radio></el-radio-group>
   <el-select v-else-if="field.type === 'select' || field.type === 'multi_select'" v-model="values[field.name]" :multiple="field.type === 'multi_select'" clearable placeholder="请选择" style="width:100%"><el-option v-for="option in field.options" :key="option" :label="option" :value="option" /></el-select>
   <input v-else-if="field.type === 'date'" v-model="values[field.name]" type="date" class="node-date" />
