@@ -33,7 +33,12 @@ const conditionText = (node: Node) => node.conditions.length
   ? node.conditions.map(c => `${fieldLabel(c.field)} ${c.op} ${Array.isArray(c.value) ? c.value.join('、') : c.value}`).join(node.condition_logic === 'AND' ? ' 且 ' : ' 或 ')
   : '始终进入'
 
-async function loadTemplates() { try { templates.value = await approvalApi.templates() } catch (e) { ElMessage.error(String(e)) } }
+async function loadTemplates() {
+  try {
+    templates.value = await approvalApi.templates()
+    if (!draft.id && templates.value.length) await selectTemplate(templates.value[0])
+  } catch (e) { ElMessage.error(String(e)) }
+}
 onMounted(loadTemplates)
 function newTemplate() {
   Object.assign(draft, { id: 0, name: '', biz_type: '', priority: 0, form_schema: [], nodes: [], is_active: true })
