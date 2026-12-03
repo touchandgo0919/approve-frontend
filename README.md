@@ -16,7 +16,7 @@ npm run build
 
 | 路由或文件 | 用途 |
 | --- | --- |
-| `/admin/templates` · `src/views/ApprovalTemplateConfig.vue` | 管理端：自定义表单、必填与附件、节点审批人、会签/或签和条件分支；仅管理员可访问 |
+| `/admin/templates` · `src/views/ApprovalTemplateConfig.vue` | 管理端右侧按“基本信息 / 表单设计 / 流程设计”分步编辑；支持自定义表单、必填与附件、节点审批人、会签/或签和条件分支；仅管理员可访问 |
 | `/approval/list` · `src/views/ApprovalList.vue` | 按行政、人事、财务、项目分类及状态筛选审批单 |
 | `/admin/users`、`/admin/roles` · `src/views/DirectoryPage.vue` | 用户目录、角色及成员管理；仅管理员可访问 |
 | `src/components/VisualFormBuilder.vue` | 组件库、可排序表单画布和字段属性面板；申请表单与每个节点共用 |

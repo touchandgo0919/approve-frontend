@@ -7,7 +7,7 @@ import type { ApprovalRole, ApprovalUser, Condition, Field, Node, Template } fro
 
 const templates = ref<Template[]>([])
 const loading = ref(false)
-const activeTab = ref('form')
+const activeTab = ref('basic')
 const draft = reactive<Template>({ id: 0, name: '', biz_type: 'EXPENSE', category: 'FINANCE', priority: 0, form_schema: [], nodes: [], is_active: true })
 const users = ref<ApprovalUser[]>([])
 const roles = ref<ApprovalRole[]>([])
@@ -35,12 +35,12 @@ async function loadTemplates() {
 onMounted(async () => { await Promise.all([loadTemplates(), approvalApi.users().then(v => { users.value = v }), approvalApi.roles().then(v => { roles.value = v })].map(p => p.catch(e => ElMessage.error(String(e))))) })
 function newTemplate() {
   Object.assign(draft, { id: 0, name: '', biz_type: '', category: 'ADMIN', priority: 0, form_schema: [], nodes: [], is_active: true })
-  activeTab.value = 'form'
+  activeTab.value = 'basic'
 }
 async function selectTemplate(template: Template) {
   Object.assign(draft, JSON.parse(JSON.stringify(template)) as Template)
   draft.form_schema ||= []
-  activeTab.value = 'form'
+  activeTab.value = 'basic'
   if (!draft.form_schema.length) {
     const id = draft.id
     try {
@@ -102,10 +102,9 @@ function saveNode() {
   nodeDrawer.value = false
 }
 async function saveTemplate() {
-  if (!draft.name.trim() || !draft.biz_type.trim() || !draft.form_schema.length || !draft.nodes.length) {
-    ElMessage.warning('请填写模板信息，并至少配置一个表单字段和审批节点')
-    return
-  }
+  if (!draft.name.trim() || !draft.biz_type.trim()) { activeTab.value = 'basic'; ElMessage.warning('请填写模板名称和业务类型标识'); return }
+  if (!draft.form_schema.length) { activeTab.value = 'form'; ElMessage.warning('请至少添加一个申请表单字段'); return }
+  if (!draft.nodes.length) { activeTab.value = 'flow'; ElMessage.warning('请至少添加一个审批节点'); return }
   loading.value = true
   try {
     const saved = await approvalApi.saveTemplate({ ...draft, id: draft.id || undefined })
@@ -122,10 +121,11 @@ async function saveTemplate() {
     <div class="config-grid">
       <el-card class="template-list"><template #header>流程模板</template><el-empty v-if="!templates.length" description="暂无模板" :image-size="80" /><button v-for="t in templates" :key="t.id" class="template-item" :class="{ selected: t.id === draft.id }" @click="selectTemplate(t)"><strong>{{ t.name }}</strong><small>{{ t.biz_type }} · 优先级 {{ t.priority }} · {{ t.is_active ? '启用' : '停用' }}</small><small>{{ t.form_schema?.length || 0 }} 个字段 · {{ t.nodes.length }} 个节点</small></button></el-card>
       <div class="editor">
-        <el-card class="base-card"><el-form label-position="top" class="base-form"><el-form-item label="模板名称"><el-input v-model="draft.name" maxlength="100" placeholder="例如：采购审批" /></el-form-item><el-form-item label="业务类型标识"><el-input v-model="draft.biz_type" maxlength="50" placeholder="例如：PURCHASE" /></el-form-item><el-form-item label="审批分类"><el-select v-model="draft.category" style="width:100%"><el-option label="行政" value="ADMIN" /><el-option label="人事" value="HR" /><el-option label="财务" value="FINANCE" /><el-option label="项目" value="PROJECT" /></el-select></el-form-item><el-form-item label="匹配优先级"><el-input-number v-model="draft.priority" :min="-1000" :max="1000" /></el-form-item><el-form-item label="启用模板"><el-switch v-model="draft.is_active" /></el-form-item></el-form></el-card>
+        <div class="editor-heading"><div><span class="editor-kicker">模板配置</span><h2>{{ draft.name || '新建审批模板' }}</h2><p>{{ draft.biz_type || '填写业务类型标识' }} · {{ draft.form_schema.length }} 个表单字段 · {{ draft.nodes.length }} 个审批节点</p></div><el-tag :type="draft.is_active ? 'success' : 'info'" effect="light">{{ draft.is_active ? '启用中' : '已停用' }}</el-tag></div>
         <el-tabs v-model="activeTab" class="design-tabs">
-          <el-tab-pane name="form" label="① 表单设计"><VisualFormBuilder :key="draft.id" v-model="draft.form_schema" :title="draft.name || '申请表单'" /></el-tab-pane>
-          <el-tab-pane name="flow" label="② 流程设计">
+          <el-tab-pane name="basic" label="基本信息"><el-card class="base-card"><div class="basic-intro"><h3>基本信息</h3><p>设置模板名称、业务分类和匹配顺序，然后继续设计申请表单与审批流程。</p></div><el-form label-position="top" class="base-form"><el-form-item label="模板名称" class="field-wide"><el-input v-model="draft.name" maxlength="100" placeholder="例如：采购审批" /></el-form-item><el-form-item label="业务类型标识"><el-input v-model="draft.biz_type" maxlength="50" placeholder="例如：PURCHASE" /></el-form-item><el-form-item label="审批分类"><el-select v-model="draft.category" style="width:100%"><el-option label="行政" value="ADMIN" /><el-option label="人事" value="HR" /><el-option label="财务" value="FINANCE" /><el-option label="项目" value="PROJECT" /></el-select></el-form-item><el-form-item label="匹配优先级"><el-input-number v-model="draft.priority" :min="-1000" :max="1000" /></el-form-item><el-form-item label="启用模板"><el-switch v-model="draft.is_active" /></el-form-item></el-form><p class="basic-hint">同一业务类型有多个启用模板时，优先使用优先级较高的模板；保存后的修改只影响新发起的审批。</p></el-card></el-tab-pane>
+          <el-tab-pane name="form" label="表单设计"><VisualFormBuilder :key="draft.id" v-model="draft.form_schema" :title="draft.name || '申请表单'" /></el-tab-pane>
+          <el-tab-pane name="flow" label="流程设计">
             <section class="design-section"><div class="section-head"><div><h2>审批流程</h2><p class="muted">按顺序执行；条件满足进入节点，不满足则跳过。支持或签与会签。</p></div><el-button type="primary" plain @click="addNode">添加节点</el-button></div>
               <el-empty v-if="!draft.nodes.length" description="添加第一个审批节点" :image-size="80" />
               <template v-for="(node, i) in draft.nodes" :key="i"><div class="node-card"><div class="node-number">{{ i + 1 }}</div><div class="node-copy"><strong>{{ node.name }}</strong><small>{{ node.type === 'OR' ? '或签 · 一人同意' : '会签 · 全员同意' }} · {{ node.approver_type === 'ROLE' ? '角色' : '指定用户' }} {{ targetLabels(node) }} · 节点表单 {{ node.form_schema?.length || 0 }} 项</small><div class="branch"><span>条件分支</span><b>{{ conditionText(node) }}</b><small>{{ node.conditions.length ? '满足 → 进入本节点　不满足 → 跳过本节点' : '所有申请均进入本节点' }}</small></div></div><div class="card-actions"><el-button size="small" @click="editNode(i)">配置节点</el-button><el-button size="small" :disabled="i === 0" @click="moveNode(i, -1)">↑</el-button><el-button size="small" :disabled="i === draft.nodes.length - 1" @click="moveNode(i, 1)">↓</el-button><el-button size="small" type="danger" text @click="removeNode(i)">删除</el-button></div></div><div v-if="i < draft.nodes.length - 1" class="step-arrow">↓</div></template>
@@ -140,6 +140,30 @@ async function saveTemplate() {
 </template>
 
 <style scoped>
-.page-title,.section-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.page-title h1{margin:0;font-size:27px}.page-title p{margin:7px 0 0}.eyebrow{letter-spacing:.14em;color:#4386cd;font-size:11px;font-weight:700}.config-grid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;margin-top:24px}.template-list{align-self:start}.template-item{display:block;text-align:left;width:100%;padding:13px;background:#fff;border:1px solid #e7ebf1;border-radius:10px;margin-bottom:8px;cursor:pointer}.template-item.selected{border-color:#409eff;background:#f0f7ff}.template-item strong,.template-item small{display:block}.template-item small{color:#85909e;margin-top:5px}.editor{min-width:0}.base-form{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}.design-tabs{margin-top:20px}.design-section{background:#fff;border:1px solid #e8edf2;border-radius:12px;padding:22px}.design-section h2{font-size:19px;margin:0}.design-section p{font-size:13px;margin:5px 0 0}.field-card,.node-card{display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid #e5ebf2;border-radius:10px;margin-top:12px}.field-icon,.node-number{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#eaf3ff;color:#256cc2;flex:none;font-size:13px;font-weight:700}.field-copy,.node-copy{flex:1;min-width:0}.field-copy strong,.field-copy small,.node-copy strong,.node-copy small{display:block}.field-copy small,.node-copy small{color:#7b8797;margin-top:6px;overflow-wrap:anywhere}.field-copy .el-tag{margin-left:5px}.card-actions{display:flex;flex-wrap:wrap;justify-content:flex-end}.branch{margin-top:13px;border-left:3px solid #a6c9ec;background:#f5f9fe;border-radius:0 7px 7px 0;padding:10px 12px}.branch span{color:#3277bb;font-size:12px;margin-right:8px}.branch b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.branch small{font-size:12px}.step-arrow{text-align:center;color:#6b9bd3;font-size:27px;line-height:30px}.save-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0}.condition-row{display:grid;grid-template-columns:minmax(130px,1fr) 85px minmax(145px,1.4fr) auto;gap:8px;margin-bottom:10px}.hint{font-size:12px;color:#8995a2;line-height:1.5;margin:6px 0}.config-page{padding-bottom:30px}
-@media(max-width:900px){.config-grid{grid-template-columns:1fr}.template-list{max-height:230px;overflow:auto}.card-actions{width:100%;justify-content:flex-start}.field-card,.node-card{flex-wrap:wrap}}@media(max-width:600px){.base-form{grid-template-columns:1fr}.page-title{align-items:flex-start}.design-section{padding:16px}.condition-row{grid-template-columns:1fr 82px}.condition-row .el-input,.condition-row .el-select:nth-child(3){grid-column:1 / 2}.save-bar{align-items:stretch;flex-direction:column}}
+.page-title,.section-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.page-title h1{margin:0;font-size:27px}.page-title p{margin:7px 0 0}
+.eyebrow{letter-spacing:.14em;color:#4386cd;font-size:11px;font-weight:700}
+.config-grid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;margin-top:24px}
+.template-list{align-self:start}.template-item{display:block;text-align:left;width:100%;padding:13px;background:#fff;border:1px solid #e7ebf1;border-radius:10px;margin-bottom:8px;cursor:pointer}
+.template-item.selected{border-color:#409eff;background:#f0f7ff}.template-item strong,.template-item small{display:block}.template-item small{color:#85909e;margin-top:5px}
+.editor{min-width:0}.editor-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 2px 18px}
+.editor-heading h2{margin:4px 0 6px;font-size:21px;line-height:1.3}.editor-heading p{margin:0;color:#7b8797;font-size:12px;overflow-wrap:anywhere}
+.editor-kicker{color:#4386cd;font-size:11px;font-weight:700;letter-spacing:.08em}
+.design-tabs :deep(.el-tabs__header){margin:0 0 18px;padding:0 18px;background:#fff;border:1px solid #e8edf2;border-radius:11px}
+.design-tabs :deep(.el-tabs__nav-wrap::after){height:0}.design-tabs :deep(.el-tabs__item){height:48px;font-size:14px;font-weight:600}
+.design-tabs :deep(.el-tabs__content){overflow:visible}
+.basic-intro{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid #edf0f4}.basic-intro h3{margin:0 0 6px;font-size:19px}.basic-intro p{margin:0;color:#7b8797;font-size:13px}
+.base-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}.field-wide{grid-column:1/-1}
+.base-form :deep(.el-form-item){margin-bottom:20px}.basic-hint{margin:2px 0 0;padding:12px 14px;background:#f5f9fe;border-radius:8px;color:#66788e;font-size:12px;line-height:1.6}
+.design-section{background:#fff;border:1px solid #e8edf2;border-radius:12px;padding:22px}.design-section h2{font-size:19px;margin:0}.design-section p{font-size:13px;margin:5px 0 0}
+.field-card,.node-card{display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid #e5ebf2;border-radius:10px;margin-top:12px}
+.field-icon,.node-number{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#eaf3ff;color:#256cc2;flex:none;font-size:13px;font-weight:700}
+.field-copy,.node-copy{flex:1;min-width:0}.field-copy strong,.field-copy small,.node-copy strong,.node-copy small{display:block}
+.field-copy small,.node-copy small{color:#7b8797;margin-top:6px;overflow-wrap:anywhere}.field-copy .el-tag{margin-left:5px}.card-actions{display:flex;flex-wrap:wrap;justify-content:flex-end}
+.branch{margin-top:13px;border-left:3px solid #a6c9ec;background:#f5f9fe;border-radius:0 7px 7px 0;padding:10px 12px}.branch span{color:#3277bb;font-size:12px;margin-right:8px}.branch b{font-size:13px;font-weight:600;overflow-wrap:anywhere}.branch small{font-size:12px}
+.step-arrow{text-align:center;color:#6b9bd3;font-size:27px;line-height:30px}.save-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:14px 18px;background:#fff;border:1px solid #e8edf2;border-radius:11px}
+.condition-row{display:grid;grid-template-columns:minmax(130px,1fr) 85px minmax(145px,1.4fr) auto;gap:8px;margin-bottom:10px}.hint{font-size:12px;color:#8995a2;line-height:1.5;margin:6px 0}.config-page{padding-bottom:30px}
+@media(max-width:1200px){.config-grid{grid-template-columns:1fr}.template-list :deep(.el-card__body){display:flex;gap:8px;overflow-x:auto}.template-item{flex:0 0 220px;margin-bottom:0}}
+@media(max-width:900px){.card-actions{width:100%;justify-content:flex-start}.field-card,.node-card{flex-wrap:wrap}}
+@media(max-width:600px){.page-title{align-items:flex-start;flex-wrap:wrap}.editor-heading h2{font-size:18px}.base-form{grid-template-columns:1fr}.design-section{padding:16px}.condition-row{grid-template-columns:1fr 82px}.condition-row .el-input,.condition-row .el-select:nth-child(3){grid-column:1 / 2}.save-bar{align-items:stretch;flex-direction:column}.save-bar .el-button{width:100%}}
 </style>
