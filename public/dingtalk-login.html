@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>钉钉登录 · 审批协同平台</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f5f7fb;color:#1d2b3c;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.card{width:min(420px,100%);padding:32px 28px;border:1px solid #e4eaf0;border-radius:12px;background:#fff;box-shadow:0 12px 35px #17365b0b}h1{font-size:24px;margin:0 0 8px}p{color:#65768b;margin:0 0 22px}.button{display:block;width:100%;border:0;border-radius:7px;background:#1677e8;color:#fff;text-align:center;text-decoration:none;font:inherit;font-weight:600;padding:13px;cursor:pointer}.button:disabled{opacity:.6;cursor:wait}.back{display:block;margin-top:18px;text-align:center;color:#58718e;text-decoration:none;font-size:14px}#message{min-height:24px;margin:17px 0 0;color:#b44236;font-size:14px}@media(max-width:480px){.card{padding:28px 22px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 id="title">钉钉登录</h1>
+    <p id="description">即将前往钉钉授权页面，完成后自动返回审批系统。</p>
+    <button id="start" class="button" type="button">前往钉钉</button>
+    <div id="message" role="status" aria-live="polite"></div>
+    <a class="back" href="/login">返回登录页</a>
+  </main>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('mode') === 'bind' ? 'bind' : 'login';
+    const returnTo = params.get('return_to') || '/approval/list';
+    const button = document.getElementById('start');
+    const message = document.getElementById('message');
+    if (mode === 'bind') {
+      document.title = '绑定钉钉 · 审批协同平台';
+      document.getElementById('title').textContent = '绑定钉钉账号';
+      document.getElementById('description').textContent = '授权后会把当前钉钉身份绑定到已登录的审批用户。';
+    }
+    async function start() {
+      button.disabled = true;
+      message.textContent = '正在跳转钉钉…';
+      try {
+        const response = await fetch('/api/approval/dingtalk/start', {
+          method: 'POST', credentials: 'same-origin', cache: 'no-store', referrerPolicy: 'no-referrer',
+          headers: {'Content-Type':'application/json'}, body: JSON.stringify({mode, return_to: returnTo})
+        });
+        const data = await response.json();
+        if (!response.ok || !data.authorize_url) throw new Error(data.error || '钉钉登录尚未配置');
+        location.assign(data.authorize_url);
+      } catch (error) {
+        message.textContent = error.message || '跳转失败，请重试';
+        button.disabled = false;
+      }
+    }
+    button.addEventListener('click', start);
+    start();
+  </script>
+</body>
+</html>

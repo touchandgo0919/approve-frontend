@@ -19,6 +19,7 @@ async function request<T>(path: string, options: RequestInit = {}, authenticated
 }
 const post = <T>(path: string, body: unknown, authenticated = true) => request<T>(path, { method: 'POST', body: JSON.stringify(body) }, authenticated)
 export const approvalApi = {
+  dingTalkConfig: () => request<{ enabled: boolean }>('/dingtalk/config', {}, false),
   session: () => request<{ id: number; admin: boolean }>('/session'),
   login: (password: string) => post<{ id: number; admin: boolean }>('/session', { password }, false),
   logout: () => request<{ logged_out: boolean }>('/session', { method: 'DELETE' }, false),
@@ -28,7 +29,7 @@ export const approvalApi = {
   templates: () => request<Template[]>('/templates'),
   saveTemplate: (template: Omit<Template, 'id'> & { id?: number }) => request<Template>(template.id ? `/templates/${template.id}` : '/templates', { method: template.id ? 'PUT' : 'POST', body: JSON.stringify({ name: template.name, biz_type: template.biz_type, category: template.category, priority: template.priority, nodes: template.nodes, form_schema: template.form_schema, is_active: template.is_active }) }),
   users: () => request<ApprovalUser[]>('/users'),
-  saveUser: (user: ApprovalUser) => request<ApprovalUser>(user.id ? `/users/${user.id}` : '/users', { method: user.id ? 'PUT' : 'POST', body: JSON.stringify({ name: user.name, department: user.department, email: user.email, is_active: user.is_active, role_codes: user.role_codes }) }),
+  saveUser: (user: ApprovalUser) => request<ApprovalUser>(user.id ? `/users/${user.id}` : '/users', { method: user.id ? 'PUT' : 'POST', body: JSON.stringify({ name: user.name, department: user.department, email: user.email, dingtalk_union_id: user.dingtalk_union_id, is_active: user.is_active, role_codes: user.role_codes }) }),
   roles: () => request<ApprovalRole[]>('/roles'),
   saveRole: (role: ApprovalRole) => request<ApprovalRole>(role.id ? `/roles/${role.id}` : '/roles', { method: role.id ? 'PUT' : 'POST', body: JSON.stringify({ code: role.code, name: role.name, description: role.description, is_active: role.is_active }) }),
   instances: (params: { category?: string; status?: string; scope?: string; q?: string; page?: number; page_size?: number }) => request<InstancePage>(`/instances?${new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString()}`),

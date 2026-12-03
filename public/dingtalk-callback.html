@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>正在完成钉钉登录 · 审批协同平台</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#f5f7fb;color:#1d2b3c;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.card{width:min(420px,100%);padding:32px 28px;border:1px solid #e4eaf0;border-radius:12px;background:#fff;text-align:center}h1{font-size:22px;margin:0 0 12px}p{color:#65768b;margin:0 0 20px}.back{color:#1677e8;text-decoration:none}#message{color:#b44236;white-space:pre-wrap}
+  </style>
+</head>
+<body>
+  <main class="card"><h1>正在完成钉钉登录</h1><p id="message" role="status" aria-live="polite">正在验证身份，请稍候…</p><a class="back" href="/login">返回登录页</a></main>
+  <script>
+    const query = new URLSearchParams(location.search);
+    const payload = {auth_code: query.get('authCode') || '', state: query.get('state') || '', error: query.get('error') || ''};
+    history.replaceState(null, '', location.pathname);
+    async function finish() {
+      try {
+        const response = await fetch('/api/approval/dingtalk/callback', {
+          method: 'POST', credentials: 'same-origin', cache: 'no-store', referrerPolicy: 'no-referrer',
+          headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+        if (!response.ok || !data.redirect) throw new Error(data.error || '登录失败，请重试');
+        location.replace(data.redirect);
+      } catch (error) {
+        document.getElementById('message').textContent = error.message || '登录失败，请重试';
+      }
+    }
+    finish();
+  </script>
+</body>
+</html>

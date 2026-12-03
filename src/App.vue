@@ -7,12 +7,15 @@ const route = useRoute()
 const router = useRouter()
 const quick = computed(() => route.path.startsWith('/approve/quick/'))
 const login = computed(() => route.path === '/login')
-async function logout() { await approvalApi.logout(); window.__APPROVAL_CURRENT_USER_ID__ = undefined; await router.push('/login') }
+const currentUserID = computed(() => { void route.fullPath; return window.__APPROVAL_CURRENT_USER_ID__ })
+const currentIsAdmin = computed(() => { void route.fullPath; return window.__APPROVAL_CURRENT_USER_ADMIN__ })
+function bindDingTalk() { location.assign(`/dingtalk-login.html?${new URLSearchParams({mode: 'bind', return_to: route.fullPath})}`) }
+async function logout() { await approvalApi.logout(); window.__APPROVAL_CURRENT_USER_ID__ = undefined; window.__APPROVAL_CURRENT_USER_ADMIN__ = undefined; await router.push('/login') }
 </script>
 <template>
   <div class="app-shell">
-    <header v-if="!quick && !login" class="app-header"><strong><span class="brand-mark">▦</span>审批协同平台</strong><span class="header-spacer" /><span class="header-user">管理员</span><el-button class="logout" text @click="logout">退出</el-button></header>
-    <div v-if="!quick && !login" class="workspace"><aside class="side-nav"><router-link to="/approval/list">审批列表</router-link><router-link to="/admin/templates">表单与流程</router-link><router-link to="/admin/users">用户管理</router-link><router-link to="/admin/roles">角色管理</router-link><router-link class="start-link" to="/approval/start">＋ 发起审批</router-link></aside><div class="workspace-content"><router-view /></div></div>
+    <header v-if="!quick && !login" class="app-header"><strong><span class="brand-mark">▦</span>审批协同平台</strong><span class="header-spacer" /><span class="header-user">{{ currentIsAdmin ? '管理员' : `用户 #${currentUserID || '—'}` }}</span><el-button class="logout" text @click="bindDingTalk">绑定钉钉</el-button><el-button class="logout" text @click="logout">退出</el-button></header>
+    <div v-if="!quick && !login" class="workspace"><aside class="side-nav"><router-link to="/approval/list">审批列表</router-link><router-link v-if="currentIsAdmin" to="/admin/templates">表单与流程</router-link><router-link v-if="currentIsAdmin" to="/admin/users">用户管理</router-link><router-link v-if="currentIsAdmin" to="/admin/roles">角色管理</router-link><router-link class="start-link" to="/approval/start">＋ 发起审批</router-link></aside><div class="workspace-content"><router-view /></div></div>
     <router-view v-else />
   </div>
 </template>

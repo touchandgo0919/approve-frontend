@@ -22,7 +22,8 @@ npm run build
 | `src/components/VisualFormBuilder.vue` | 组件库、可排序表单画布和字段属性面板；申请表单与每个节点共用 |
 | `/approval/instances/:id` · `src/components/ApprovalTimeline.vue` | 表单快照、附件下载、审批时间轴、发起人复制链接与催办 |
 | `/approve/quick/:token` · `src/views/QuickApprove.vue` | 免登手机审批、表单与附件、历史、同意/驳回、失效提示 |
-| `/login` · `src/views/Login.vue` | 独立测试管理员登录 |
+| `/login` · `src/views/Login.vue` | 钉钉登录入口与独立测试管理员登录 |
+| `public/dingtalk-login.html`、`public/dingtalk-callback.html` | 纯 HTML 钉钉跳转及授权回调；手机竖屏适配 |
 | `/approval/start` · `src/views/StartApproval.vue` | 按当前模板动态填写表单、上传附件、预览流程并发起审批 |
 
 `ApprovalTimeline` 的 props：`instanceId: number`、`viewerId?: number`、`applicantName?: string`。在业务详情页传入当前登录用户 ID，发起人才会看到复制链接按钮；后端仍会再次校验发起人身份。
@@ -33,4 +34,6 @@ API 客户端位于 `src/api.ts`。嵌入主系统时调用 `setApprovalAccessTo
 
 链接持有者可查看表单摘要和已绑定附件。点击复制链接会调用后端刷新令牌，旧链接立即失效，再把标准催办文案写入剪贴板。
 
-独立测试时，管理员登录使用后端配置的高熵测试密码。登录态保存在安全的 HttpOnly Cookie 中；免登快捷审批不需要登录。
+钉钉登录配置完成后，登录页会开放“钉钉登录”按钮。浏览器先进入 `dingtalk-login.html`，由该页面调用同源 API 生成授权链接并跳转钉钉；授权后回到 `dingtalk-callback.html`，页面提交 `authCode` 和 `state`，成功后回到原审批页面。已登录用户可点页头“绑定钉钉”完成本地用户绑定。钉钉密钥、Token 交换和组织校验只在后端处理，配置方法见[后端说明](https://github.com/touchandgo0919/approve-backend#钉钉网页登录)。
+
+独立测试时，管理员也可使用后端配置的高熵测试密码。登录态保存在安全的 HttpOnly Cookie 中；免登快捷审批不需要登录。

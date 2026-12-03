@@ -10,6 +10,7 @@ declare global {
   interface Window {
     __APPROVAL_GET_TOKEN__?: () => string | undefined
     __APPROVAL_CURRENT_USER_ID__?: number
+    __APPROVAL_CURRENT_USER_ADMIN__?: boolean
   }
 }
 setApprovalAccessTokenProvider(() => window.__APPROVAL_GET_TOKEN__?.())

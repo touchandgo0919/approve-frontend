@@ -23,6 +23,7 @@ router.beforeEach(async to => {
   try {
     const session = await approvalApi.session()
     window.__APPROVAL_CURRENT_USER_ID__ = session.id
+    window.__APPROVAL_CURRENT_USER_ADMIN__ = session.admin
     if (to.path.startsWith('/admin') && !session.admin) return '/approval/start'
     return true
   } catch {
