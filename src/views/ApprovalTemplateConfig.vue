@@ -167,8 +167,8 @@ async function saveTemplate() {
 .back-link{border:0;background:transparent;padding:0;margin:0 0 14px;color:#2877ce;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .back-link:hover{text-decoration:underline}.template-panel{margin-top:24px;background:#fff;border:1px solid #e6eaf0;border-radius:10px;overflow:hidden}
 .list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 20px}.list-toolbar h2{font-size:18px;margin:0}.list-toolbar p{font-size:12px;color:#8996a6;margin:5px 0 0}.list-toolbar .el-input{width:300px;max-width:100%}
-.template-table{overflow-x:auto;min-height:200px}.template-table table{width:100%;min-width:790px;border-collapse:collapse}.template-table th{background:#f8fafc;color:#617087;text-align:left;font-size:12px;font-weight:650;padding:13px 16px;white-space:nowrap}
-.template-table td{border-top:1px solid #edf0f3;color:#3b4a5e;font-size:13px;padding:16px;white-space:nowrap}.template-table tbody tr:hover td{background:#fafcff}
+.template-table{overflow-x:auto;min-height:200px}.template-table table{width:100%;min-width:700px;border-collapse:collapse}.template-table th{background:#f8fafc;color:#617087;text-align:left;font-size:12px;font-weight:650;padding:13px 10px;white-space:nowrap}
+.template-table td{border-top:1px solid #edf0f3;color:#3b4a5e;font-size:13px;padding:16px 10px;white-space:nowrap}.template-table tbody tr:hover td{background:#fafcff}
 .template-table td:first-child strong,.template-table td:first-child small{display:block}.template-table td:first-child strong{font-weight:650;color:#263b56}.template-table td:first-child small{margin-top:5px;color:#9aa7b6}
 .template-table th:last-child,.template-table td:last-child{position:sticky;right:0;background:#fff;box-shadow:-8px 0 14px -14px #526279}.template-table th:last-child{background:#f8fafc}.template-table tbody tr:hover td:last-child{background:#fafcff}
 .template-table .empty{text-align:center;color:#94a0ae;padding:55px 16px}.category-tag,.enabled,.disabled{display:inline-block;border-radius:5px;padding:4px 8px;background:#edf4fd;color:#2c77c1}
