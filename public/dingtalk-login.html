@@ -37,7 +37,9 @@
           headers: {'Content-Type':'application/json'}, body: JSON.stringify({mode, return_to: returnTo})
         });
         const data = await response.json();
-        if (!response.ok || !data.authorize_url) throw new Error(data.error || '钉钉登录尚未配置');
+        if (response.status === 404) throw new Error('钉钉应用尚未配置，请联系管理员');
+        if (response.status === 403 && mode === 'bind') throw new Error('请先登录审批系统，再绑定钉钉');
+        if (!response.ok || !data.authorize_url) throw new Error(data.error || '钉钉跳转失败，请重试');
         location.assign(data.authorize_url);
       } catch (error) {
         message.textContent = error.message || '跳转失败，请重试';

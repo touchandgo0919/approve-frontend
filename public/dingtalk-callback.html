@@ -22,6 +22,7 @@
           headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
         });
         const data = await response.json();
+        if (response.status === 404) throw new Error('钉钉应用尚未配置，请联系管理员');
         if (!response.ok || !data.redirect) throw new Error(data.error || '登录失败，请重试');
         location.replace(data.redirect);
       } catch (error) {
