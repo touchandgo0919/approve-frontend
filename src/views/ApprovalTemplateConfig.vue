@@ -164,6 +164,6 @@ async function saveTemplate() {
 .step-arrow{text-align:center;color:#6b9bd3;font-size:27px;line-height:30px}.save-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 0;padding:14px 18px;background:#fff;border:1px solid #e8edf2;border-radius:11px}
 .condition-row{display:grid;grid-template-columns:minmax(130px,1fr) 85px minmax(145px,1.4fr) auto;gap:8px;margin-bottom:10px}.hint{font-size:12px;color:#8995a2;line-height:1.5;margin:6px 0}.config-page{padding-bottom:30px}
 @media(max-width:900px){.config-grid{grid-template-columns:1fr}.template-list :deep(.el-card__body){display:flex;gap:8px;overflow-x:auto}.template-item{flex:0 0 220px;margin-bottom:0}}
-@media(max-width:900px){.card-actions{width:100%;justify-content:flex-start}.field-card,.node-card{flex-wrap:wrap}}
+@media(max-width:1200px){.card-actions{width:100%;justify-content:flex-start}.field-card,.node-card{flex-wrap:wrap}}
 @media(max-width:600px){.page-title{align-items:flex-start;flex-wrap:wrap}.editor-heading h2{font-size:18px}.base-form{grid-template-columns:1fr}.design-section{padding:16px}.condition-row{grid-template-columns:1fr 82px}.condition-row .el-input,.condition-row .el-select:nth-child(3){grid-column:1 / 2}.save-bar{align-items:stretch;flex-direction:column}.save-bar .el-button{width:100%}}
 </style>
