@@ -4,7 +4,8 @@ export interface Approver { id: number; name: string }
 export interface SnapshotNode { step: number; template_step: number; name: string; type: 'OR' | 'AND'; approvers: Approver[]; form_schema?: Field[] }
 export interface Field { name: string; label: string; type: 'string' | 'textarea' | 'number' | 'boolean' | 'select' | 'radio' | 'multi_select' | 'date' | 'attachment'; required: boolean; options?: string[]; max_files?: number; max_size_mb?: number }
 export type Category = 'ADMIN' | 'HR' | 'FINANCE' | 'PROJECT'
-export interface Template { id: number; name: string; biz_type: string; category: Category; priority: number; nodes: Node[]; form_schema: Field[]; is_active: boolean }
+export interface InitiationPermission { mode: 'ALL' | 'RESTRICTED'; user_ids: number[]; role_codes: string[] }
+export interface Template { id: number; name: string; biz_type: string; category: Category; priority: number; nodes: Node[]; form_schema: Field[]; permission_config: InitiationPermission; is_active: boolean }
 export interface FormDefinition { template_id: number; name: string; biz_type: string; category: Category; fields: Field[] }
 export interface AttachmentMeta { id: string; filename: string; content_type: string; size_bytes: number }
 export interface Instance { id: number; template_id: number; biz_type: string; category: Category; biz_id: number; title: string; applicant_id: number; form_data: Record<string, unknown>; snapshot_nodes: SnapshotNode[]; snapshot_form_schema: Field[]; current_step: number; status: string; created_at: string; updated_at: string }

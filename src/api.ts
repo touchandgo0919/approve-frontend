@@ -27,7 +27,7 @@ export const approvalApi = {
   forms: () => request<FormDefinition[]>('/forms'),
   form: (bizType: string) => request<FormDefinition>(`/form?biz_type=${encodeURIComponent(bizType)}`),
   templates: () => request<Template[]>('/templates'),
-  saveTemplate: (template: Omit<Template, 'id'> & { id?: number }) => request<Template>(template.id ? `/templates/${template.id}` : '/templates', { method: template.id ? 'PUT' : 'POST', body: JSON.stringify({ name: template.name, biz_type: template.biz_type, category: template.category, priority: template.priority, nodes: template.nodes, form_schema: template.form_schema, is_active: template.is_active }) }),
+  saveTemplate: (template: Omit<Template, 'id'> & { id?: number }) => request<Template>(template.id ? `/templates/${template.id}` : '/templates', { method: template.id ? 'PUT' : 'POST', body: JSON.stringify({ name: template.name, biz_type: template.biz_type, category: template.category, priority: template.priority, nodes: template.nodes, form_schema: template.form_schema, permission_config: template.permission_config, is_active: template.is_active }) }),
   users: () => request<ApprovalUser[]>('/users'),
   saveUser: (user: ApprovalUser) => request<ApprovalUser>(user.id ? `/users/${user.id}` : '/users', { method: user.id ? 'PUT' : 'POST', body: JSON.stringify({ name: user.name, department: user.department, email: user.email, dingtalk_union_id: user.dingtalk_union_id, is_active: user.is_active, role_codes: user.role_codes }) }),
   roles: () => request<ApprovalRole[]>('/roles'),

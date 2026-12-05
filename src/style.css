@@ -1,7 +1,7 @@
 :root { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #202b36; background: #f5f7fa; }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.page { width: min(1480px, calc(100% - 48px)); margin: 28px auto; }
+.page { width: min(1180px, calc(100% - 40px)); margin: 28px auto; }
 .muted { color: #85909e; }
 @media (max-width: 700px) {
   .page { width: calc(100% - 24px); margin: 18px auto; }
